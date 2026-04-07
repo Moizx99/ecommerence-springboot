@@ -1,0 +1,39 @@
+package com.ecommerce.config;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Slf4j
+@Component
+public class LoggingInterceptor implements HandlerInterceptor {
+
+  private static final String START_TIME = "startTime";
+
+  @Override
+  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+
+    long startTime = System.currentTimeMillis();
+    request.setAttribute(START_TIME, startTime);
+
+    log.info("Incoming Request: {} {}", request.getMethod(), request.getRequestURI());
+
+    return true;
+  }
+
+  @Override
+  public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
+                              Object handler, Exception ex) {
+
+    long startTime = (long) request.getAttribute(START_TIME);
+    long duration = System.currentTimeMillis() - startTime;
+
+    log.info("Response: {} {} | Status: {} | Time: {} ms",
+            request.getMethod(),
+            request.getRequestURI(),
+            response.getStatus(),
+            duration);
+  }
+}
